@@ -24,6 +24,22 @@ export function apiDevPlugin() {
     }
   });
 
+  app.get('/api/auth/callback/asgardeo', async (req, res, next) => {
+    try {
+      const { default: handler } = await import('./api/auth/callback/asgardeo.js');
+      if (!res.redirect) {
+        res.redirect = (status, location) => {
+          res.statusCode = typeof status === 'number' ? status : 302;
+          res.setHeader('Location', typeof status === 'string' ? status : location);
+          res.end();
+        };
+      }
+      await handler(req, res);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/api/horoscope/generate', async (req, res, next) => {
     try {
       const { default: handler } = await import('./api/horoscope/generate.js');

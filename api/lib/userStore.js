@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { connectToDatabase, isMongoConfigured } from './mongodb.js';
@@ -343,4 +344,92 @@ export async function saveUserHoroscopeProfile(userId, horoscopeData) {
   }
 
   return null;
+}
+
+/**
+ * Find or create a user authenticated via Choreo Labs (OIDC)
+ */
+export async function findOrCreateOAuthUser({ email, name }) {
+  const normalizedEmail = (email || '').toLowerCase().trim();
+  const displayName = (name || '').trim() || normalizedEmail.split('@')[0];
+
+  if (!normalizedEmail) {
+    return { error: 'Email not provided by Choreo Labs.', status: 400 };
+  }
+
+  if (isMongoConfigured()) {
+    try {
+      const db = await connectToDatabase();
+      if (db) {
+        let user = await User.findOne({ email: normalizedEmail });
+        if (!user) {
+          user = await User.create({
+            email: normalizedEmail,
+            password: crypto.randomBytes(32).toString('hex'),
+            name: displayName,
+          });
+        } else if (!user.name && displayName) {
+          user.name = displayName;
+          await user.save();
+        }
+
+        const token = jwt.sign(
+          { userId: user._id.toString(), email: user.email },
+          JWT_SECRET,
+          { expiresIn: '30d' }
+        );
+
+        return {
+          success: true,
+          token,
+          user: {
+            id: user._id.toString(),
+            email: user.email,
+            name: user.name,
+            horoscopeProfile: user.horoscopeProfile || null,
+          },
+        };
+      }
+    } catch (dbErr) {
+      console.error('MongoDB OAuth user error:', dbErr.message);
+      return { error: 'Database error during Choreo Labs sign-in.', status: 500 };
+    }
+  }
+
+  if (isServerless) {
+    return { error: 'Database is not configured on the server.', status: 500 };
+  }
+
+  // Local development fallback
+  const users = getLocalUsers();
+  let user = users.find((u) => u.email === normalizedEmail);
+  if (!user) {
+    user = {
+      id: 'usr_' + Date.now(),
+      email: normalizedEmail,
+      password: crypto.randomBytes(32).toString('hex'),
+      name: displayName,
+      horoscopeProfile: null,
+      createdAt: new Date().toISOString(),
+    };
+    users.push(user);
+    saveLocalUsers(users);
+  }
+
+  const token = jwt.sign(
+    { userId: user.id, email: user.email },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+
+  return {
+    success: true,
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      horoscopeProfile: user.horoscopeProfile || null,
+    },
+  };
 }

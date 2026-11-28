@@ -14,6 +14,7 @@ import cors from 'cors';
 // Import the same handlers used by Vercel
 import registerHandler from './api/auth/register.js';
 import loginHandler from './api/auth/login.js';
+import asgardeoCallbackHandler from './api/auth/callback/asgardeo.js';
 import generateHandler from './api/horoscope/generate.js';
 import profileHandler from './api/user/profile.js';
 
@@ -34,6 +35,8 @@ app.post('/api/auth/register', wrap(registerHandler));
 
 app.options('/api/auth/login', (_, res) => res.status(200).end());
 app.post('/api/auth/login', wrap(loginHandler));
+
+app.get('/api/auth/callback/asgardeo', wrap(asgardeoCallbackHandler));
 
 // Profile routes
 app.options('/api/user/profile', (_, res) => res.status(200).end());
