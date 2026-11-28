@@ -40,6 +40,17 @@ Users can register, log in to an isolated personal account, enter their birth de
 
 ---
 
+## 🔐 Enterprise Authentication (WSO2 Asgardeo / Choreo Labs)
+
+Sri Seta Astrology integrates **WSO2 Asgardeo / Choreo Labs** to provide enterprise-grade Identity and Access Management (IAM) alongside existing email/password accounts:
+
+* **Identity Provider**: WSO2 Asgardeo / Choreo Labs (`orgzu1ng` tenant) powered by **OAuth 2.0** and **OpenID Connect (OIDC)**.
+* **Security Flow**: Implements **Authorization Code Flow with PKCE (`S256`)** and confidential server-side token exchange at `/api/auth/callback/asgardeo` using `CHOREO_CLIENT_ID` and `CHOREO_CLIENT_SECRET`, with strict `choreo_oidc` session cookie cleanup and dynamic origin callback handling.
+* **User Onboarding**: Supports a custom **Self-Registration** flow with **Email OTP verification** so new users can register and sign in seamlessly.
+* **UI & Access Control**: Features a responsive official blue **"Continue with WSO2 / Choreo Labs"** login button with active expanding ring animations inside the authentication card, unlocking personalized **Horoscope (`පලාපල විස්තර`)** content upon sign-in.
+
+---
+
 ## 🛠️ Technology Stack & Architecture
 
 | Layer | Technologies |
@@ -51,7 +62,7 @@ Users can register, log in to an isolated personal account, enter their birth de
 | **Backend & Microservices** | Node.js Serverless Functions (Vercel Edge / Node runtime) |
 | **Database** | MongoDB Atlas (Cloud NoSQL), Mongoose ODM |
 | **Artificial Intelligence** | Google Gemini 1.5 Flash (`@google/generative-ai`) |
-| **Authentication & Security** | JWT (JSON Web Tokens), `bcryptjs` (Salt & Hash) |
+| **Authentication & Security** | WSO2 Asgardeo / Choreo Labs (OAuth 2.0 / OIDC + PKCE), JWT (JSON Web Tokens), `bcryptjs` (Salt & Hash) |
 | **Hosting & Deployment** | Vercel Serverless Platform |
 
 ---
@@ -105,11 +116,18 @@ For demonstration, evaluation, and grading purposes, you can use the following p
    ```
 
 3. **Configure Environment Variables**:
-   Create a `.env.local` file in the root directory:
+   Create a `.env.local` file in the root directory (see `.env.example` for all options):
    ```env
    MONGODB_URI=your_mongodb_connection_string
    JWT_SECRET=your_jwt_secret_key
    GEMINI_API_KEY=your_gemini_api_key
+
+   # WSO2 Asgardeo / Choreo Labs (OAuth 2.0 / OIDC)
+   VITE_CHOREO_CLIENT_ID=your_choreo_labs_client_id
+   VITE_CHOREO_ISSUER=https://api.asgardeo.io/t/your_org_name
+   CHOREO_CLIENT_ID=your_choreo_labs_client_id
+   CHOREO_CLIENT_SECRET=your_choreo_labs_client_secret_if_confidential
+   CHOREO_ISSUER=https://api.asgardeo.io/t/your_org_name
    ```
 
 4. **Run local development server**:
@@ -152,6 +170,11 @@ The project is configured for continuous zero-config deployment on **Vercel**:
    - `MONGODB_URI`
    - `JWT_SECRET`
    - `GEMINI_API_KEY`
+   - `VITE_CHOREO_CLIENT_ID`
+   - `VITE_CHOREO_ISSUER`
+   - `CHOREO_CLIENT_ID`
+   - `CHOREO_CLIENT_SECRET`
+   - `CHOREO_ISSUER`
 3. Trigger a deployment. Both static frontend assets and serverless functions deploy automatically.
 
 ---

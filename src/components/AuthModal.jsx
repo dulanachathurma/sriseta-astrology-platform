@@ -94,7 +94,7 @@ function ChoreoButton({ onClick, disabled, loading }) {
             </span>
 
             {/* Slash divider */}
-            <span className="text-white/50 text-xs sm:text-base font-light shrink-0">/</span>
+            <span className="text-white/95 text-sm sm:text-lg font-semibold mx-0.5 shrink-0">/</span>
 
             {/* Exact 9-ellipse C-shaped Choreo Labs mark */}
             <svg viewBox="0 0 46 54" className="h-4 w-3.5 sm:h-5 sm:w-[18px] shrink-0" fill="none" aria-hidden="true">
