@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, LogIn, UserPlus, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
+import {
+  X, Mail, Lock, User, Eye, EyeOff,
+  Sparkles, LogIn, UserPlus, CheckCircle2, AlertCircle,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
@@ -28,15 +31,88 @@ function generateRandomString(length = 43) {
   return toBase64Url(bytes);
 }
 
+/* ─── WSO2 / Choreo Labs horizontal brand lockup with animated ring ─── */
+function ChoreoButton({ onClick, disabled, loading }) {
+  return (
+    <div className="relative w-full group mt-1">
+      {/* Spinning conic-gradient ring */}
+      <span
+        aria-hidden="true"
+        style={{
+          background:
+            'conic-gradient(from 0deg, #E96700 0%, #f59e0b 20%, transparent 45%, #E96700 70%, transparent 100%)',
+          animationDuration: '2.4s',
+        }}
+        className="pointer-events-none absolute -inset-[2px] rounded-[14px] animate-spin opacity-60 group-hover:opacity-90 transition-opacity duration-300"
+      />
+      {/* Dark mask so only border edge shows */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[2px] rounded-[12px] bg-[#0D0F24]"
+      />
+
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        className="relative w-full py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-white active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none"
+      >
+        {loading ? (
+          <>
+            <div className="w-4 h-4 border-2 border-orange-400 border-t-transparent rounded-full animate-spin shrink-0" />
+            <span className="text-sm font-medium text-white/70">Connecting…</span>
+          </>
+        ) : (
+          <>
+            <span className="text-[11px] font-medium text-white/50 tracking-wide shrink-0">
+              Continue with
+            </span>
+
+            {/* WSO2 circle-pulse mark */}
+            <svg viewBox="0 0 36 36" className="h-[18px] w-[18px] shrink-0" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="16.5" stroke="#E96700" strokeWidth="1.8" />
+              <polyline
+                points="6,18 10,18 12,13 15,23 18,16 21,20 23,18 30,18"
+                stroke="#E96700"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="text-sm font-bold text-orange-400 tracking-wide shrink-0">WSO2</span>
+
+            {/* Slash divider */}
+            <span className="text-white/25 text-base font-light shrink-0 mx-0.5">/</span>
+
+            {/* Choreo Labs dotted-C mark */}
+            <svg viewBox="0 0 30 34" className="h-[18px] w-[14px] shrink-0" fill="none" aria-hidden="true">
+              {/* Right column – fade top/bottom, full centre */}
+              <ellipse cx="22" cy="4"   rx="3"   ry="2.1" fill="white" fillOpacity="0.3" />
+              <ellipse cx="23" cy="10"  rx="3.6" ry="2.5" fill="white" fillOpacity="0.55" />
+              <ellipse cx="23" cy="17"  rx="4"   ry="2.8" fill="white" fillOpacity="1" />
+              <ellipse cx="23" cy="24"  rx="3.6" ry="2.5" fill="white" fillOpacity="0.55" />
+              <ellipse cx="22" cy="30"  rx="3"   ry="2.1" fill="white" fillOpacity="0.3" />
+              {/* Left column */}
+              <ellipse cx="10" cy="10"  rx="3"   ry="2.1" fill="white" fillOpacity="0.45" />
+              <ellipse cx="10" cy="17"  rx="3.4" ry="2.3" fill="white" fillOpacity="0.7" />
+              <ellipse cx="10" cy="24"  rx="3"   ry="2.1" fill="white" fillOpacity="0.45" />
+            </svg>
+            <span className="text-sm font-bold text-white tracking-wide shrink-0">Choreo Labs</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
   const { login, oauthError, clearOauthError } = useAuth();
-  const [mode, setMode] = useState(defaultMode); // 'login' | 'register'
+  const [mode, setMode] = useState(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [choreoLoading, setChoreoLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
   const [form, setForm] = useState({ name: '', email: '', password: '' });
 
   useEffect(() => {
@@ -53,7 +129,6 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
       setError('Choreo Labs authentication is not configured yet.');
       return;
     }
-
     try {
       setChoreoLoading(true);
       const verifier = generateRandomString(48);
@@ -63,10 +138,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
       const redirectUri = `${window.location.origin}/api/auth/callback/asgardeo`;
       const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
 
-      // Clear any stale OIDC state cookie before storing the fresh session
       document.cookie = `choreo_oidc=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
-
-      // Store PKCE verifier & state in a short-lived cookie for the OIDC callback
       const cookiePayload = encodeURIComponent(
         JSON.stringify({ verifier, state, redirectUri, origin: window.location.origin })
       );
@@ -81,7 +153,6 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
         code_challenge_method: 'S256',
         state,
       });
-
       window.location.assign(`${CHOREO_ISSUER}/oauth2/authorize?${params.toString()}`);
     } catch (err) {
       console.error('Choreo Labs redirect error:', err);
@@ -108,33 +179,16 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
     setSuccess('');
 
     const cleanEmail = (form.email || '').toLowerCase().trim();
-    if (!cleanEmail) {
-      setError('කරුණාකර ඔබගේ ඊමේල් ලිපිනය (Gmail) ඇතුළත් කරන්න.');
-      return;
-    }
-
-    if (!form.password) {
-      setError('කරුණාකර මුරපදය (Password) ඇතුළත් කරන්න.');
-      return;
-    }
-
-    if (form.password.length < 6) {
-      setError('මුරපදය අවම වශයෙන් අක්ෂර 6ක් විය යුතුය.');
-      return;
-    }
-
-    if (mode === 'register' && !form.name.trim()) {
-      setError('කරුණාකර ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න.');
-      return;
-    }
+    if (!cleanEmail) { setError('කරුණාකර ඔබගේ ඊමේල් ලිපිනය (Gmail) ඇතුළත් කරන්න.'); return; }
+    if (!form.password) { setError('කරුණාකර මුරපදය (Password) ඇතුළත් කරන්න.'); return; }
+    if (form.password.length < 6) { setError('මුරපදය අවම වශයෙන් අක්ෂර 6ක් විය යුතුය.'); return; }
+    if (mode === 'register' && !form.name.trim()) { setError('කරුණාකර ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න.'); return; }
 
     setLoading(true);
-
     const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
-    const body =
-      mode === 'register'
-        ? { name: form.name.trim(), email: cleanEmail, password: form.password }
-        : { email: cleanEmail, password: form.password };
+    const body = mode === 'register'
+      ? { name: form.name.trim(), email: cleanEmail, password: form.password }
+      : { email: cleanEmail, password: form.password };
 
     try {
       const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -142,36 +196,18 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-
       const data = await res.json().catch(() => null);
 
       if (res.ok && data?.success && data?.token) {
         login(data.token, data.user);
-        setSuccess(
-          data.message ||
-            (mode === 'register'
-              ? 'ගිණුම සාර්ථකව නිර්මාණය කරන ලදී!'
-              : 'සාර්ථකව ප්‍රවේශ විය!')
-        );
-
-        setTimeout(() => {
-          onClose('success');
-        }, 600);
+        setSuccess(data.message || (mode === 'register' ? 'ගිණුම සාර්ථකව නිර්මාණය කරන ලදී!' : 'සාර්ථකව ප්‍රවේශ විය!'));
+        setTimeout(() => onClose('success'), 600);
         return;
       }
-
-      // Display specific API error message
-      if (data?.message) {
-        setError(data.message);
-      } else {
-        setError(
-          mode === 'register'
-            ? 'ලියාපදිංචි වීමේදී දෝෂයක් ඇති විය. කරුණාකර නැවත උත්සාහ කරන්න.'
-            : 'ඊමේල් හෝ මුරපදය වැරදිය. නැවත උත්සාහ කරන්න.'
-        );
-      }
-    } catch (err) {
-      console.error('Auth request failed:', err);
+      setError(data?.message || (mode === 'register'
+        ? 'ලියාපදිංචි වීමේදී දෝෂයක් ඇති විය. කරුණාකර නැවත උත්සාහ කරන්න.'
+        : 'ඊමේල් හෝ මුරපදය වැරදිය. නැවත උත්සාහ කරන්න.'));
+    } catch {
       setError('සම්බන්ධතා දෝෂයක්. කරුණාකර ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.');
     } finally {
       setLoading(false);
@@ -194,11 +230,11 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
           onClick={(e) => e.stopPropagation()}
           className="relative w-full max-w-md my-8 rounded-3xl overflow-hidden shadow-2xl bg-[#0D0F24]/95 border border-white/20 p-6 md:p-8 text-white"
         >
-          {/* Subtle top glow */}
+          {/* Top glow bar */}
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FACC15] via-[#F59E0B] to-[#06B6D4]" />
           <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 bg-[#FACC15]/15 blur-[60px] pointer-events-none rounded-full" />
 
-          {/* Close Button */}
+          {/* Close */}
           <button
             onClick={() => onClose('cancelled')}
             className="absolute top-5 right-5 p-2 rounded-full text-white/60 hover:text-white bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
@@ -222,7 +258,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
             </p>
           </div>
 
-          {/* Mode Switcher Tabs */}
+          {/* Mode Switcher */}
           <div className="flex p-1 rounded-2xl bg-white/5 border border-white/10 mb-6">
             <button
               type="button"
@@ -273,7 +309,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
             </motion.div>
           )}
 
-          {/* Form */}
+          {/* Email / Password Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
@@ -373,27 +409,14 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
             <div className="flex-grow border-t border-white/10" />
           </div>
 
-          {/* Choreo Labs OIDC Sign-In */}
-          <button
-            type="button"
+          {/* WSO2 / Choreo Labs button with spinning ring */}
+          <ChoreoButton
             onClick={handleChoreoLogin}
             disabled={loading || choreoLoading}
-            className="w-full py-3 rounded-xl font-semibold text-sm bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#FACC15]/40 text-white shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2.5"
-          >
-            {choreoLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-[#FACC15] border-t-transparent rounded-full animate-spin" />
-                <span>Connecting to Choreo Labs...</span>
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="w-4 h-4 text-[#FACC15]" />
-                <span>Continue with Choreo Labs</span>
-              </>
-            )}
-          </button>
+            loading={choreoLoading}
+          />
 
-          {/* Quick Notice */}
+          {/* Footer notice */}
           <div className="mt-5 pt-4 border-t border-white/10 text-center">
             <p className="font-sinhala text-xs text-white/50">
               {mode === 'login' ? (
