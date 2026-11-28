@@ -31,25 +31,27 @@ function generateRandomString(length = 43) {
   return toBase64Url(bytes);
 }
 
-/* ─── WSO2 / Choreo Labs horizontal brand lockup with compact blue ring ─── */
+/* ─── WSO2 / Choreo Labs horizontal brand lockup with auto-running rings ─── */
 function ChoreoButton({ onClick, disabled, loading }) {
   return (
     <div className="relative w-full group mt-1">
-      {/* Subtle compact dual-ring halo around the button */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-[3px] rounded-[15px] border border-[#60A5FA]/45 animate-pulse"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-[6px] rounded-[18px] border border-[#3B82F6]/20 group-hover:border-[#60A5FA]/35 transition-colors duration-300"
-      />
+      {/* Auto-running concentric blue rings */}
+      {[0, 0.75, 1.5].map((delay) => (
+        <motion.span
+          key={delay}
+          aria-hidden="true"
+          initial={{ scale: 1, opacity: 0.55 }}
+          animate={{ scale: [1, 1.035, 1.065], opacity: [0.55, 0.25, 0] }}
+          transition={{ duration: 2.25, repeat: Infinity, ease: 'easeOut', delay }}
+          className="pointer-events-none absolute -inset-[2px] rounded-2xl border border-[#3B82F6]/70"
+        />
+      ))}
 
       <button
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="relative w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0F4C81] via-[#1D63B8] to-[#2563EB] hover:from-[#135A96] hover:via-[#2563EB] hover:to-[#3B82F6] border border-[#60A5FA]/50 text-white shadow-[0_4px_18px_rgba(37,99,235,0.35)] active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none"
+        className="relative w-full py-3.5 px-4 rounded-2xl bg-[#1D65F5] hover:bg-[#2563EB] border border-[#60A5FA]/40 text-white shadow-[0_4px_20px_rgba(29,101,245,0.4)] active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none"
       >
         {loading ? (
           <>
