@@ -49,9 +49,11 @@ export default async function handler(req, res) {
   const proto = req.headers['x-forwarded-proto'] || 'http';
   const fallbackOrigin = `${proto}://${req.headers.host || 'localhost:5173'}`;
   const frontendOrigin = pkce?.origin || process.env.FRONTEND_URL || fallbackOrigin;
+  const secureAttr = proto === 'https' ? '; Secure' : '';
+  const clearCookieValue = `choreo_oidc=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
 
   const redirectWithError = (msg) => {
-    res.setHeader('Set-Cookie', 'choreo_oidc=; Path=/; Max-Age=0; SameSite=Lax');
+    res.setHeader('Set-Cookie', clearCookieValue);
     return res.redirect(302, `${frontendOrigin}/#choreo_error=${encodeURIComponent(msg)}`);
   };
 
@@ -63,8 +65,24 @@ export default async function handler(req, res) {
     return redirectWithError('Invalid or expired Choreo Labs authentication session.');
   }
 
-  const clientId = process.env.CHOREO_CLIENT_ID || process.env.VITE_CHOREO_CLIENT_ID;
-  const issuer = (process.env.CHOREO_ISSUER || process.env.VITE_CHOREO_ISSUER || '').replace(/\/+$/, '');
+  const clientId =
+    process.env.CHOREO_CLIENT_ID ||
+    process.env.ASGARDEO_CLIENT_ID ||
+    process.env.VITE_CHOREO_CLIENT_ID ||
+    process.env.NEXT_PUBLIC_ASGARDEO_CLIENT_ID;
+  const clientSecret =
+    process.env.CHOREO_CLIENT_SECRET ||
+    process.env.ASGARDEO_CLIENT_SECRET ||
+    '';
+  const issuer = (
+    process.env.CHOREO_ISSUER ||
+    process.env.ASGARDEO_ISSUER ||
+    process.env.ASGARDEO_BASE_URL ||
+    process.env.VITE_CHOREO_ISSUER ||
+    process.env.NEXT_PUBLIC_ASGARDEO_ISSUER ||
+    process.env.NEXT_PUBLIC_ASGARDEO_BASE_URL ||
+    ''
+  ).replace(/\/+$/, '');
   const redirectUri = pkce.redirectUri || process.env.CHOREO_REDIRECT_URI || `${fallbackOrigin}/api/auth/callback/asgardeo`;
 
   if (!clientId || !issuer) {
@@ -72,17 +90,22 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 1. Exchange authorization code + PKCE verifier for tokens
+    // 1. Exchange authorization code (+ PKCE verifier & optional client_secret) for tokens
+    const tokenParams = new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirectUri,
+      client_id: clientId,
+      code_verifier: pkce.verifier,
+    });
+    if (clientSecret) {
+      tokenParams.set('client_secret', clientSecret);
+    }
+
     const tokenRes = await fetch(`${issuer}/oauth2/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: redirectUri,
-        client_id: clientId,
-        code_verifier: pkce.verifier,
-      }),
+      body: tokenParams,
     });
 
     const tokenData = await tokenRes.json();
@@ -105,7 +128,13 @@ export default async function handler(req, res) {
     }
 
     const idClaims = tokenData.id_token ? decodeJwtPayload(tokenData.id_token) : {};
-    const email = profile.email || idClaims?.email || profile.username || idClaims?.sub;
+    const email =
+      profile.email ||
+      idClaims?.email ||
+      profile.preferred_username ||
+      idClaims?.preferred_username ||
+      profile.username ||
+      idClaims?.sub;
     const name =
       profile.name ||
       idClaims?.name ||
@@ -121,7 +150,7 @@ export default async function handler(req, res) {
     }
 
     // 4. Clear PKCE cookie and redirect back to app with session
-    res.setHeader('Set-Cookie', 'choreo_oidc=; Path=/; Max-Age=0; SameSite=Lax');
+    res.setHeader('Set-Cookie', clearCookieValue);
     const hash = `choreo_token=${encodeURIComponent(result.token)}&choreo_user=${encodeURIComponent(JSON.stringify(result.user))}`;
     return res.redirect(302, `${frontendOrigin}/#${hash}`);
   } catch (err) {

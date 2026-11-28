@@ -51,6 +51,10 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     clearAllUserData();
+    try {
+      const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `choreo_oidc=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
+    } catch {}
     setAuth({ token: null, user: null });
   }, [clearAllUserData]);
 
@@ -81,7 +85,10 @@ export function AuthProvider({ children }) {
           console.error('Failed to parse Choreo Labs user:', err);
         }
       }
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#palapala`);
+      setTimeout(() => {
+        document.getElementById('palapala')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
     } else if (hash.includes('choreo_error=')) {
       const params = new URLSearchParams(hash.slice(1));
       setOauthError(params.get('choreo_error') || 'Choreo Labs sign-in failed.');
