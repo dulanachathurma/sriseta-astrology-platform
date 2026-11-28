@@ -31,31 +31,20 @@ function generateRandomString(length = 43) {
   return toBase64Url(bytes);
 }
 
-/* ─── WSO2 / Choreo Labs horizontal brand lockup with animated ring ─── */
+/* ─── WSO2 / Choreo Labs horizontal brand lockup with concentric ring animation ─── */
 function ChoreoButton({ onClick, disabled, loading }) {
   return (
-    <div className="relative w-full group mt-1">
-      {/* Spinning conic-gradient ring */}
-      <span
-        aria-hidden="true"
-        style={{
-          background:
-            'conic-gradient(from 0deg, #E96700 0%, #f59e0b 20%, transparent 45%, #E96700 70%, transparent 100%)',
-          animationDuration: '2.4s',
-        }}
-        className="pointer-events-none absolute -inset-[2px] rounded-[14px] animate-spin opacity-60 group-hover:opacity-90 transition-opacity duration-300"
-      />
-      {/* Dark mask so only border edge shows */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-[2px] rounded-[12px] bg-[#0D0F24]"
-      />
+    <div className="relative w-full flex items-center justify-center mt-1 py-4">
+      {/* Concentric rings — 3 expanding border rings like the reference image */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl border border-orange-500/50 animate-[ping_2s_ease-out_infinite]" />
+      <span aria-hidden="true" className="pointer-events-none absolute -inset-[5px] rounded-[16px] border border-orange-400/30 animate-[ping_2s_ease-out_0.4s_infinite]" />
+      <span aria-hidden="true" className="pointer-events-none absolute -inset-[10px] rounded-[20px] border border-orange-300/15 animate-[ping_2s_ease-out_0.8s_infinite]" />
 
       <button
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="relative w-full py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-white active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none"
+        className="relative w-full py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-orange-500/40 hover:border-orange-400/70 text-white active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none shadow-[0_0_18px_rgba(233,103,0,0.18)]"
       >
         {loading ? (
           <>
@@ -103,9 +92,7 @@ function ChoreoButton({ onClick, disabled, loading }) {
       </button>
     </div>
   );
-}
-
-export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
+}export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
   const { login, oauthError, clearOauthError } = useAuth();
   const [mode, setMode] = useState(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -265,7 +252,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
               onClick={() => switchMode('login')}
               className={`flex-1 py-2.5 rounded-xl text-xs md:text-sm font-semibold font-sinhala transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 mode === 'login'
-                  ? 'bg-gradient-to-r from-[#FACC15] to-[#F59E0B] text-[#0A0B1E] font-bold shadow-md'
+                  ? 'bg-blue-600 text-white font-bold shadow-md'
                   : 'text-white/70 hover:text-white'
               }`}
             >
@@ -277,7 +264,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
               onClick={() => switchMode('register')}
               className={`flex-1 py-2.5 rounded-xl text-xs md:text-sm font-semibold font-sinhala transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 mode === 'register'
-                  ? 'bg-gradient-to-r from-[#FACC15] to-[#F59E0B] text-[#0A0B1E] font-bold shadow-md'
+                  ? 'bg-blue-600 text-white font-bold shadow-md'
                   : 'text-white/70 hover:text-white'
               }`}
             >
