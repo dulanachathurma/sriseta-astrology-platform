@@ -4,9 +4,16 @@ import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, LogIn, UserPlus, CheckCircl
 import { useAuth } from '../context/AuthContext';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
-const CHOREO_CLIENT_ID = import.meta.env.VITE_CHOREO_CLIENT_ID || '';
-const CHOREO_ISSUER = (import.meta.env.VITE_CHOREO_ISSUER || '').replace(/\/+$/, '');
-const CHOREO_REDIRECT_URI = import.meta.env.VITE_CHOREO_REDIRECT_URI || '';
+const CHOREO_CLIENT_ID =
+  import.meta.env.VITE_CHOREO_CLIENT_ID ||
+  import.meta.env.NEXT_PUBLIC_ASGARDEO_CLIENT_ID ||
+  '';
+const CHOREO_ISSUER = (
+  import.meta.env.VITE_CHOREO_ISSUER ||
+  import.meta.env.NEXT_PUBLIC_ASGARDEO_ISSUER ||
+  import.meta.env.NEXT_PUBLIC_ASGARDEO_BASE_URL ||
+  ''
+).replace(/\/+$/, '');
 
 function toBase64Url(buffer) {
   return btoa(String.fromCharCode(...new Uint8Array(buffer)))
@@ -53,25 +60,29 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
       const state = generateRandomString(24);
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
       const challenge = toBase64Url(digest);
-      const redirectUri = CHOREO_REDIRECT_URI || `${window.location.origin}/api/auth/callback/asgardeo`;
+      const redirectUri = `${window.location.origin}/api/auth/callback/asgardeo`;
+      const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+
+      // Clear any stale OIDC state cookie before storing the fresh session
+      document.cookie = `choreo_oidc=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
 
       // Store PKCE verifier & state in a short-lived cookie for the OIDC callback
       const cookiePayload = encodeURIComponent(
         JSON.stringify({ verifier, state, redirectUri, origin: window.location.origin })
       );
-      document.cookie = `choreo_oidc=${cookiePayload}; Path=/; Max-Age=300; SameSite=Lax`;
+      document.cookie = `choreo_oidc=${cookiePayload}; Path=/; Max-Age=300; SameSite=Lax${secureAttr}`;
 
       const params = new URLSearchParams({
         response_type: 'code',
         client_id: CHOREO_CLIENT_ID,
         redirect_uri: redirectUri,
-        scope: 'openid profile email',
+        scope: 'openid profile',
         code_challenge: challenge,
         code_challenge_method: 'S256',
         state,
       });
 
-      window.location.href = `${CHOREO_ISSUER}/oauth2/authorize?${params.toString()}`;
+      window.location.assign(`${CHOREO_ISSUER}/oauth2/authorize?${params.toString()}`);
     } catch (err) {
       console.error('Choreo Labs redirect error:', err);
       setError('Choreo Labs වෙත සම්බන්ධ වීමේදී දෝෂයක් ඇති විය.');
