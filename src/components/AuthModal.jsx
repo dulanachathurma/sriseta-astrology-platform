@@ -31,60 +31,68 @@ function generateRandomString(length = 43) {
   return toBase64Url(bytes);
 }
 
-/* ─── WSO2 / Choreo Labs horizontal brand lockup with concentric ring animation ─── */
+/* ─── WSO2 / Choreo Labs horizontal brand lockup with compact blue ring ─── */
 function ChoreoButton({ onClick, disabled, loading }) {
   return (
-    <div className="relative w-full flex items-center justify-center mt-1 py-4">
-      {/* Concentric rings — 3 expanding border rings like the reference image */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl border border-orange-500/50 animate-[ping_2s_ease-out_infinite]" />
-      <span aria-hidden="true" className="pointer-events-none absolute -inset-[5px] rounded-[16px] border border-orange-400/30 animate-[ping_2s_ease-out_0.4s_infinite]" />
-      <span aria-hidden="true" className="pointer-events-none absolute -inset-[10px] rounded-[20px] border border-orange-300/15 animate-[ping_2s_ease-out_0.8s_infinite]" />
+    <div className="relative w-full group mt-1">
+      {/* Subtle compact dual-ring halo around the button */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-[3px] rounded-[15px] border border-[#60A5FA]/45 animate-pulse"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-[6px] rounded-[18px] border border-[#3B82F6]/20 group-hover:border-[#60A5FA]/35 transition-colors duration-300"
+      />
 
       <button
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="relative w-full py-3 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-orange-500/40 hover:border-orange-400/70 text-white active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none shadow-[0_0_18px_rgba(233,103,0,0.18)]"
+        className="relative w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0F4C81] via-[#1D63B8] to-[#2563EB] hover:from-[#135A96] hover:via-[#2563EB] hover:to-[#3B82F6] border border-[#60A5FA]/50 text-white shadow-[0_4px_18px_rgba(37,99,235,0.35)] active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none"
       >
         {loading ? (
           <>
-            <div className="w-4 h-4 border-2 border-orange-400 border-t-transparent rounded-full animate-spin shrink-0" />
-            <span className="text-sm font-medium text-white/70">Connecting…</span>
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
+            <span className="text-sm font-medium text-white/90">Connecting…</span>
           </>
         ) : (
           <>
-            <span className="text-[11px] font-medium text-white/50 tracking-wide shrink-0">
+            <span className="text-[11px] font-medium text-white/85 tracking-wide shrink-0">
               Continue with
             </span>
 
             {/* WSO2 circle-pulse mark */}
-            <svg viewBox="0 0 36 36" className="h-[18px] w-[18px] shrink-0" fill="none" aria-hidden="true">
-              <circle cx="18" cy="18" r="16.5" stroke="#E96700" strokeWidth="1.8" />
+            <svg viewBox="0 0 36 36" className="h-[20px] w-[20px] shrink-0" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="16.5" stroke="#FB923C" strokeWidth="2" />
               <polyline
                 points="6,18 10,18 12,13 15,23 18,16 21,20 23,18 30,18"
-                stroke="#E96700"
-                strokeWidth="1.8"
+                stroke="#FB923C"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-sm font-bold text-orange-400 tracking-wide shrink-0">WSO2</span>
+            <span className="text-sm font-bold text-white tracking-wide shrink-0">WSO2</span>
 
             {/* Slash divider */}
-            <span className="text-white/25 text-base font-light shrink-0 mx-0.5">/</span>
+            <span className="text-white/45 text-base font-light shrink-0 mx-0.5">/</span>
 
-            {/* Choreo Labs dotted-C mark */}
-            <svg viewBox="0 0 30 34" className="h-[18px] w-[14px] shrink-0" fill="none" aria-hidden="true">
-              {/* Right column – fade top/bottom, full centre */}
-              <ellipse cx="22" cy="4"   rx="3"   ry="2.1" fill="white" fillOpacity="0.3" />
-              <ellipse cx="23" cy="10"  rx="3.6" ry="2.5" fill="white" fillOpacity="0.55" />
-              <ellipse cx="23" cy="17"  rx="4"   ry="2.8" fill="white" fillOpacity="1" />
-              <ellipse cx="23" cy="24"  rx="3.6" ry="2.5" fill="white" fillOpacity="0.55" />
-              <ellipse cx="22" cy="30"  rx="3"   ry="2.1" fill="white" fillOpacity="0.3" />
-              {/* Left column */}
-              <ellipse cx="10" cy="10"  rx="3"   ry="2.1" fill="white" fillOpacity="0.45" />
-              <ellipse cx="10" cy="17"  rx="3.4" ry="2.3" fill="white" fillOpacity="0.7" />
-              <ellipse cx="10" cy="24"  rx="3"   ry="2.1" fill="white" fillOpacity="0.45" />
+            {/* Exact 9-ellipse C-shaped Choreo Labs mark */}
+            <svg viewBox="0 0 46 54" className="h-[22px] w-[19px] shrink-0" fill="none" aria-hidden="true">
+              {/* Top & bottom flattened ellipses */}
+              <ellipse cx="26" cy="3" rx="5.5" ry="1.6" fill="currentColor" />
+              <ellipse cx="26" cy="51" rx="5.5" ry="1.6" fill="currentColor" />
+              {/* Upper-right & lower-right arc */}
+              <ellipse cx="32" cy="9.5" rx="5" ry="3" fill="currentColor" />
+              <ellipse cx="32" cy="44.5" rx="5" ry="3" fill="currentColor" />
+              {/* Inner-right upper & lower */}
+              <ellipse cx="35.5" cy="17.5" rx="5.2" ry="3.5" fill="currentColor" />
+              <ellipse cx="35.5" cy="36.5" rx="5.2" ry="3.5" fill="currentColor" />
+              {/* Left C-spine (3 ellipses) */}
+              <ellipse cx="14.5" cy="18.5" rx="4.3" ry="2.8" fill="currentColor" />
+              <ellipse cx="12.5" cy="27" rx="5.2" ry="3.5" fill="currentColor" />
+              <ellipse cx="14.5" cy="35.5" rx="4.3" ry="2.8" fill="currentColor" />
             </svg>
             <span className="text-sm font-bold text-white tracking-wide shrink-0">Choreo Labs</span>
           </>
@@ -92,7 +100,9 @@ function ChoreoButton({ onClick, disabled, loading }) {
       </button>
     </div>
   );
-}export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
+}
+
+export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
   const { login, oauthError, clearOauthError } = useAuth();
   const [mode, setMode] = useState(defaultMode);
   const [showPassword, setShowPassword] = useState(false);
