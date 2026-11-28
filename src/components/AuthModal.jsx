@@ -31,41 +31,55 @@ function generateRandomString(length = 43) {
   return toBase64Url(bytes);
 }
 
-/* ─── WSO2 / Choreo Labs horizontal brand lockup with auto-running rings ─── */
+/* ─── WSO2 / Choreo Labs horizontal brand lockup with bold wave rings & mobile responsiveness ─── */
 function ChoreoButton({ onClick, disabled, loading }) {
   return (
-    <div className="relative w-full group mt-1">
-      {/* Auto-running concentric blue rings */}
-      {[0, 0.75, 1.5].map((delay) => (
-        <motion.span
+    <div className="relative w-full group mt-2 overflow-visible">
+      {/* 3 staggered, high-visibility expanding blue wave rings */}
+      {[0, 0.8, 1.6].map((delay) => (
+        <span
           key={delay}
           aria-hidden="true"
-          initial={{ scale: 1, opacity: 0.55 }}
-          animate={{ scale: [1, 1.035, 1.065], opacity: [0.55, 0.25, 0] }}
-          transition={{ duration: 2.25, repeat: Infinity, ease: 'easeOut', delay }}
-          className="pointer-events-none absolute -inset-[2px] rounded-2xl border border-[#3B82F6]/70"
+          style={{ animationDelay: `${delay}s` }}
+          className="choreo-wave-ring pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#60A5FA]/80 shadow-[0_0_12px_rgba(96,165,250,0.4)]"
         />
       ))}
+
+      {/* Luminous rotating conic-gradient border sweep */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-[2px] rounded-[18px] overflow-hidden opacity-90 group-hover:opacity-100 transition-opacity"
+      >
+        <span
+          style={{
+            background:
+              'conic-gradient(from 0deg, #93C5FD 0%, #38BDF8 18%, transparent 38%, #60A5FA 58%, transparent 78%, #93C5FD 100%)',
+          }}
+          className="choreo-border-sweep absolute top-1/2 left-1/2 w-[220%] aspect-square"
+        />
+      </span>
 
       <button
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="relative w-full py-3.5 px-4 rounded-2xl bg-[#1D65F5] hover:bg-[#2563EB] border border-[#60A5FA]/40 text-white shadow-[0_4px_20px_rgba(29,101,245,0.4)] active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden select-none"
+        className="relative w-full py-3.5 px-3 sm:px-5 rounded-2xl bg-[#1D65F5] hover:bg-[#2563EB] border border-[#60A5FA] text-white shadow-[0_0_25px_rgba(37,99,235,0.65)] hover:scale-[1.02] active:scale-[0.985] transition-all disabled:opacity-50 cursor-pointer flex flex-wrap min-[330px]:flex-nowrap items-center justify-center gap-1.5 sm:gap-2.5 overflow-hidden select-none"
       >
         {loading ? (
           <>
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
-            <span className="text-sm font-medium text-white/90">Connecting…</span>
+            <span className="text-xs min-[380px]:text-sm sm:text-base font-medium text-white/95">
+              Connecting…
+            </span>
           </>
         ) : (
           <>
-            <span className="text-[11px] font-medium text-white/85 tracking-wide shrink-0">
+            <span className="text-[11px] min-[380px]:text-xs sm:text-sm font-medium text-white/90 tracking-wide shrink-0">
               Continue with
             </span>
 
             {/* WSO2 circle-pulse mark */}
-            <svg viewBox="0 0 36 36" className="h-[20px] w-[20px] shrink-0" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 36 36" className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" aria-hidden="true">
               <circle cx="18" cy="18" r="16.5" stroke="#FB923C" strokeWidth="2" />
               <polyline
                 points="6,18 10,18 12,13 15,23 18,16 21,20 23,18 30,18"
@@ -75,13 +89,15 @@ function ChoreoButton({ onClick, disabled, loading }) {
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-sm font-bold text-white tracking-wide shrink-0">WSO2</span>
+            <span className="text-xs min-[380px]:text-sm sm:text-base font-bold text-white tracking-wide shrink-0">
+              WSO2
+            </span>
 
             {/* Slash divider */}
-            <span className="text-white/45 text-base font-light shrink-0 mx-0.5">/</span>
+            <span className="text-white/50 text-xs sm:text-base font-light shrink-0">/</span>
 
             {/* Exact 9-ellipse C-shaped Choreo Labs mark */}
-            <svg viewBox="0 0 46 54" className="h-[22px] w-[19px] shrink-0" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 46 54" className="h-4 w-3.5 sm:h-5 sm:w-[18px] shrink-0" fill="none" aria-hidden="true">
               {/* Top & bottom flattened ellipses */}
               <ellipse cx="26" cy="3" rx="5.5" ry="1.6" fill="currentColor" />
               <ellipse cx="26" cy="51" rx="5.5" ry="1.6" fill="currentColor" />
@@ -96,7 +112,9 @@ function ChoreoButton({ onClick, disabled, loading }) {
               <ellipse cx="12.5" cy="27" rx="5.2" ry="3.5" fill="currentColor" />
               <ellipse cx="14.5" cy="35.5" rx="4.3" ry="2.8" fill="currentColor" />
             </svg>
-            <span className="text-sm font-bold text-white tracking-wide shrink-0">Choreo Labs</span>
+            <span className="text-xs min-[380px]:text-sm sm:text-base font-bold text-white tracking-wide shrink-0">
+              Choreo Labs
+            </span>
           </>
         )}
       </button>

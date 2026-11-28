@@ -162,3 +162,36 @@ section {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   7. CHOREO LABS BUTTON WAVE & BORDER SWEEP ANIMATIONS
+   ========================================================= */
+@keyframes choreo-ring-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.06, 1.28);
+    opacity: 0;
+  }
+}
+
+@keyframes choreo-border-sweep {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.choreo-wave-ring {
+  animation: choreo-ring-wave 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.choreo-border-sweep {
+  animation: choreo-border-sweep 3s linear infinite;
+  will-change: transform;
+}
