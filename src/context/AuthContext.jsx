@@ -18,6 +18,7 @@ function getStoredAuth() {
 
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(getStoredAuth);
+  const [oauthError, setOauthError] = useState('');
 
   const clearAllUserData = useCallback(() => {
     try {
@@ -63,6 +64,31 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  // Handle Choreo Labs OIDC redirect callback in URL hash
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash) return;
+
+    if (hash.includes('choreo_token=')) {
+      const params = new URLSearchParams(hash.slice(1));
+      const token = params.get('choreo_token');
+      const userRaw = params.get('choreo_user');
+      if (token && userRaw) {
+        try {
+          const user = JSON.parse(userRaw);
+          login(token, user);
+        } catch (err) {
+          console.error('Failed to parse Choreo Labs user:', err);
+        }
+      }
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } else if (hash.includes('choreo_error=')) {
+      const params = new URLSearchParams(hash.slice(1));
+      setOauthError(params.get('choreo_error') || 'Choreo Labs sign-in failed.');
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [login]);
+
   // Validate session on mount and refresh profile from database
   useEffect(() => {
     if (!auth.token) return;
@@ -107,6 +133,8 @@ export function AuthProvider({ children }) {
         login,
         logout,
         updateUser,
+        oauthError,
+        clearOauthError: () => setOauthError(''),
         isLoggedIn: !!auth.token && !!auth.user,
       }}
     >

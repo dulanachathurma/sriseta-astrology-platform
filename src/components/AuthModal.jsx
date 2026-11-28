@@ -1,15 +1,32 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, LogIn, UserPlus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, LogIn, UserPlus, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+const CHOREO_CLIENT_ID = import.meta.env.VITE_CHOREO_CLIENT_ID || '';
+const CHOREO_ISSUER = (import.meta.env.VITE_CHOREO_ISSUER || '').replace(/\/+$/, '');
+const CHOREO_REDIRECT_URI = import.meta.env.VITE_CHOREO_REDIRECT_URI || '';
+
+function toBase64Url(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+function generateRandomString(length = 43) {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
 
 export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
-  const { login } = useAuth();
+  const { login, oauthError, clearOauthError } = useAuth();
   const [mode, setMode] = useState(defaultMode); // 'login' | 'register'
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [choreoLoading, setChoreoLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -17,10 +34,50 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
 
   useEffect(() => {
     setMode(defaultMode);
-    setError('');
+    setError(oauthError || '');
+    if (oauthError) clearOauthError?.();
     setSuccess('');
     setForm({ name: '', email: '', password: '' });
-  }, [defaultMode, open]);
+  }, [defaultMode, open, oauthError, clearOauthError]);
+
+  const handleChoreoLogin = async () => {
+    setError('');
+    if (!CHOREO_CLIENT_ID || !CHOREO_ISSUER) {
+      setError('Choreo Labs authentication is not configured yet.');
+      return;
+    }
+
+    try {
+      setChoreoLoading(true);
+      const verifier = generateRandomString(48);
+      const state = generateRandomString(24);
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+      const challenge = toBase64Url(digest);
+      const redirectUri = CHOREO_REDIRECT_URI || `${window.location.origin}/api/auth/callback/asgardeo`;
+
+      // Store PKCE verifier & state in a short-lived cookie for the OIDC callback
+      const cookiePayload = encodeURIComponent(
+        JSON.stringify({ verifier, state, redirectUri, origin: window.location.origin })
+      );
+      document.cookie = `choreo_oidc=${cookiePayload}; Path=/; Max-Age=300; SameSite=Lax`;
+
+      const params = new URLSearchParams({
+        response_type: 'code',
+        client_id: CHOREO_CLIENT_ID,
+        redirect_uri: redirectUri,
+        scope: 'openid profile email',
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+        state,
+      });
+
+      window.location.href = `${CHOREO_ISSUER}/oauth2/authorize?${params.toString()}`;
+    } catch (err) {
+      console.error('Choreo Labs redirect error:', err);
+      setError('Choreo Labs වෙත සම්බන්ධ වීමේදී දෝෂයක් ඇති විය.');
+      setChoreoLoading(false);
+    }
+  };
 
   const update = (key) => (e) => {
     setError('');
@@ -279,7 +336,7 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || choreoLoading}
               className="w-full py-3.5 rounded-xl font-sinhala font-bold text-sm bg-gradient-to-r from-[#FACC15] via-[#F59E0B] to-[#06B6D4] text-[#0A0B1E] shadow-lg hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 mt-2"
             >
               {loading ? (
@@ -295,6 +352,35 @@ export default function AuthModal({ open, onClose, defaultMode = 'login' }) {
               )}
             </button>
           </form>
+
+          {/* Divider */}
+          <div className="relative flex items-center my-5">
+            <div className="flex-grow border-t border-white/10" />
+            <span className="px-3 text-[11px] font-sinhala text-white/40 uppercase tracking-wider">
+              හෝ (OR)
+            </span>
+            <div className="flex-grow border-t border-white/10" />
+          </div>
+
+          {/* Choreo Labs OIDC Sign-In */}
+          <button
+            type="button"
+            onClick={handleChoreoLogin}
+            disabled={loading || choreoLoading}
+            className="w-full py-3 rounded-xl font-semibold text-sm bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#FACC15]/40 text-white shadow-sm active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2.5"
+          >
+            {choreoLoading ? (
+              <>
+                <div className="w-4 h-4 border-2 border-[#FACC15] border-t-transparent rounded-full animate-spin" />
+                <span>Connecting to Choreo Labs...</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="w-4 h-4 text-[#FACC15]" />
+                <span>Continue with Choreo Labs</span>
+              </>
+            )}
+          </button>
 
           {/* Quick Notice */}
           <div className="mt-5 pt-4 border-t border-white/10 text-center">
